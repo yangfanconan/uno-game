@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+    <meta name="theme-color" content="#1a1a2e">
+    <meta name="description" content="跨平台特色 UNO 游戏 - 支持 Web 和安卓">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>UNO 游戏</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="skin/template/favicon.png">
+</head>
+<body>
+    <div id="app">
+        <!-- 加载界面 -->
+        <div id="loadingScreen" class="screen active">
+            <div class="loading-content">
+                <div class="uno-logo">UNO</div>
+                <div class="loading-bar"><div class="loading-progress"></div></div>
+                <p class="loading-text">加载中...</p>
+            </div>
+        </div>
+
+        <!-- 主菜单 -->
+        <div id="menuScreen" class="screen">
+            <div class="menu-content">
+                <h1 class="game-title">UNO</h1>
+                <div class="menu-buttons">
+                    <button id="btnSinglePlayer" class="menu-btn primary">单人模式</button>
+                    <button id="btnTwoPlayer" class="menu-btn">双人同屏</button>
+                    <button id="btnSkin" class="menu-btn">皮肤</button>
+                    <button id="btnRecords" class="menu-btn">战绩</button>
+                    <button id="btnHelp" class="menu-btn">帮助</button>
+                </div>
+                <div class="theme-toggle">
+                    <span>经典</span>
+                    <label class="switch">
+                        <input type="checkbox" id="themeSwitch">
+                        <span class="slider"></span>
+                    </label>
+                    <span>赛博</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏界面 -->
+        <div id="gameScreen" class="screen">
+            <!-- 顶部信息栏 -->
+            <div class="top-bar">
+                <div class="player-info" id="topPlayer1">
+                    <span class="player-name">AI1</span>
+                    <span class="card-count">7</span>
+                </div>
+                <div class="game-info">
+                    <span id="directionIndicator">→</span>
+                    <span id="currentColorIndicator" class="color-indicator"></span>
+                </div>
+                <div class="player-info" id="topPlayer2">
+                    <span class="player-name">AI2</span>
+                    <span class="card-count">7</span>
+                </div>
+            </div>
+
+            <!-- 游戏区域 -->
+            <div class="game-area">
+                <!-- 牌堆区域 -->
+                <div class="deck-area">
+                    <div id="drawPile" class="card-pile">
+                        <div class="card-back"></div>
+                    </div>
+                    <div id="discardPile" class="card-pile">
+                        <!-- 弃牌堆显示最上面的牌 -->
+                    </div>
+                </div>
+
+                <!-- 出牌区域 -->
+                <div class="play-area">
+                    <div id="playZone" class="play-zone"></div>
+                </div>
+
+                <!-- 玩家手牌 -->
+                <div class="hand-area">
+                    <div id="playerHand" class="player-hand"></div>
+                </div>
+            </div>
+
+            <!-- 操作按钮 -->
+            <div class="action-bar">
+                <button id="btnUno" class="action-btn uno-btn">UNO!</button>
+                <button id="btnDraw" class="action-btn">抽牌</button>
+                <button id="btnMenu" class="action-btn">菜单</button>
+            </div>
+
+            <!-- 颜色选择器（万能牌用） -->
+            <div id="colorPicker" class="color-picker hidden">
+                <div class="color-picker-content">
+                    <h3>选择颜色</h3>
+                    <div class="color-options">
+                        <button class="color-opt red" data-color="red"></button>
+                        <button class="color-opt yellow" data-color="yellow"></button>
+                        <button class="color-opt green" data-color="green"></button>
+                        <button class="color-opt blue" data-color="blue"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 提示消息 -->
+            <div id="toast" class="toast hidden"></div>
+        </div>
+
+        <!-- 结算界面 -->
+        <div id="resultScreen" class="screen">
+            <div class="result-content">
+                <h2 id="resultTitle">游戏结束</h2>
+                <div class="result-info">
+                    <p id="resultWinner">获胜者：玩家</p>
+                    <p id="resultScore">本局得分：0</p>
+                    <p id="resultCards">剩余牌数：0</p>
+                </div>
+                <div class="result-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">胜场</span>
+                        <span id="statWins" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">总得分</span>
+                        <span id="statTotalScore" class="stat-value">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">最高分</span>
+                        <span id="statHighScore" class="stat-value">0</span>
+                    </div>
+                </div>
+                <div class="result-buttons">
+                    <button id="btnPlayAgain" class="menu-btn primary">再来一局</button>
+                    <button id="btnBackToMenu" class="menu-btn">返回菜单</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 皮肤选择界面 -->
+        <div id="skinScreen" class="screen">
+            <div class="skin-content">
+                <h2>选择皮肤</h2>
+                <div class="skin-list">
+                    <div class="skin-item" data-skin="classic">
+                        <div class="skin-preview classic"></div>
+                        <span>经典</span>
+                    </div>
+                    <div class="skin-item" data-skin="cyber">
+                        <div class="skin-preview cyber"></div>
+                        <span>赛博</span>
+                    </div>
+                </div>
+                <button id="btnBackFromSkin" class="menu-btn">返回</button>
+            </div>
+        </div>
+
+        <!-- 战绩界面 -->
+        <div id="recordsScreen" class="screen">
+            <div class="records-content">
+                <h2>战绩记录</h2>
+                <div class="records-list">
+                    <div class="record-item">
+                        <span>总场次</span>
+                        <span id="recordTotalGames">0</span>
+                    </div>
+                    <div class="record-item">
+                        <span>胜场</span>
+                        <span id="recordWins">0</span>
+                    </div>
+                    <div class="record-item">
+                        <span>胜率</span>
+                        <span id="recordWinRate">0%</span>
+                    </div>
+                    <div class="record-item">
+                        <span>总得分</span>
+                        <span id="recordTotalScore">0</span>
+                    </div>
+                    <div class="record-item">
+                        <span>最高分</span>
+                        <span id="recordHighScore">0</span>
+                    </div>
+                </div>
+                <button id="btnBackFromRecords" class="menu-btn">返回</button>
+            </div>
+        </div>
+
+        <!-- 帮助界面 -->
+        <div id="helpScreen" class="screen">
+            <div class="help-content">
+                <h2>游戏规则</h2>
+                <div class="help-steps">
+                    <div class="help-step">
+                        <h3>1. 匹配出牌</h3>
+                        <p>出牌需与底牌颜色或数字相同</p>
+                    </div>
+                    <div class="help-step">
+                        <h3>2. 功能牌</h3>
+                        <p>反转：改变出牌方向<br>跳过：跳过下家回合<br>+2：下家抽 2 张并跳过</p>
+                    </div>
+                    <div class="help-step">
+                        <h3>3. 万能牌</h3>
+                        <p>可指定任意颜色<br>+4：下家抽 4 张并跳过</p>
+                    </div>
+                    <div class="help-step">
+                        <h3>4. 报 UNO</h3>
+                        <p>剩 1 张牌时点击 UNO 按钮<br>未报牌被发现罚 2 张</p>
+                    </div>
+                </div>
+                <button id="btnBackFromHelp" class="menu-btn">返回</button>
+            </div>
+        </div>
+
+        <!-- 暂停菜单 -->
+        <div id="pauseScreen" class="screen">
+            <div class="pause-content">
+                <h2>游戏暂停</h2>
+                <button id="btnResume" class="menu-btn primary">继续</button>
+                <button id="btnQuit" class="menu-btn">退出</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本引入 -->
+    <script src="js/unoRules.js"></script>
+    <script src="js/unoUI.js"></script>
+    <script src="js/unoAI.js"></script>
+    <script src="js/unoScore.js"></script>
+    <script>
+        // 游戏初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            try {
+                UNO.UI.init();
+                UNO.Rules.init();
+                UNO.AI.init();
+                UNO.Score.init();
+                console.log('UNO 游戏初始化完成');
+            } catch(e) {
+                console.error('初始化失败:', e);
+            }
+        });
+
+        // Cordova 设备就绪
+        document.addEventListener('deviceready', function() {
+            console.log('Cordova 设备就绪');
+            if (window.navigator.splashscreen) {
+                window.navigator.splashscreen.hide();
+            }
+        }, false);
+    </script>
+</body>
+</html>
